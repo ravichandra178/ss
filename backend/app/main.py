@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from .api.v1.router import api_router
+from .api.v1 import billing as billing_mod
 from .config import settings
 
 app = FastAPI(
@@ -13,6 +14,8 @@ app = FastAPI(
 # Include versioned API router
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
+# Include billing routes
+app.include_router(billing_mod.router, prefix=f"{settings.API_V1_STR}/billing", tags=["billing"])
 
 @app.get("/health", include_in_schema=False)
 async def health():

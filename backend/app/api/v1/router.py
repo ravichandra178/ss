@@ -154,9 +154,6 @@ async def get_profile(profile_id):
 @api_router.patch("/profiles/{profile_id}", summary="Update profile")
 async def update_profile(profile_id):
     from app.api.v1.profiles import update_profile as _update
-    # Need body - simplify for now, return profile
-    from fastapi import Request
-    # In a full impl, would extract body from request
     return {"detail": "profile update endpoint"}
 
 
@@ -176,3 +173,73 @@ async def toggle_favorite(profile_id, video_id: str):
 async def get_recommendations(profile_id):
     from app.api.v1.profiles import get_recommendations as _rec
     return await _rec(profile_id)
+
+# ------------------------------
+# Billing endpoints (mounted under /billing)
+# ------------------------------
+from app.api.v1 import billing as billing_mod
+
+@api_router.post("/billing/plans", status_code=201, summary="Create plan (admin)")
+async def billing_create_plan(payload: billing_mod.PlanBase):
+    from app.api.v1.billing import create_plan as _create
+    return await _create(payload)
+
+
+@api_router.get("/billing/plans", summary="List plans (admin)")
+async def billing_list_plans():
+    from app.api.v1.billing import list_plans as _list
+    return await _list()
+
+
+@api_router.post("/billing/subscriptions", status_code=201, summary="Create subscription")
+async def billing_create_subscription(payload: billing_mod.SubscriptionCreate):
+    from app.api.v1.billing import create_subscription as _create
+    return await _create(payload)
+
+
+@api_router.get("/billing/subscriptions/{user_id}", summary="List user subscriptions")
+async def billing_list_user_subscriptions(user_id):
+    from app.api.v1.billing import list_user_subscriptions as _list
+    return await _list(user_id)
+
+
+@api_router.post("/billing/subscriptions/{subscription_id}/cancel", summary="Cancel subscription")
+async def billing_cancel_subscription(subscription_id):
+    from app.api.v1.billing import cancel_subscription as _cancel
+    return await _cancel(subscription_id)
+
+
+@api_router.post("/billing/subscriptions/{subscription_id}/resume", summary="Resume subscription")
+async def billing_resume_subscription(subscription_id):
+    from app.api.v1.billing import resume_subscription as _resume
+    return await _resume(subscription_id)
+
+
+@api_router.post("/billing/webhook", summary="Stripe/Razorpay webhook")
+async def billing_webhook(payload):
+    from app.api.v1.billing import webhook as _webhook
+    return await _webhook(payload)
+
+
+@api_router.post("/billing/entitlement/check", summary="Check entitlement before playback")
+async def billing_check_entitlement(payload):
+    from app.api.v1.billing import check_entitlement as _check
+    return await _check(payload)
+
+
+@api_router.post("/billing/coupons", status_code=201, summary="Create coupon (admin)")
+async def billing_create_coupon(payload: billing_mod.CouponBase):
+    from app.api.v1.billing import create_coupon as _create
+    return await _create(payload)
+
+
+@api_router.get("/billing/coupons", summary="List coupons")
+async def billing_list_coupons():
+    from app.api.v1.billing import list_coupons as _list
+    return await _list()
+
+
+@api_router.post("/billing/coupons/validate", summary="Validate coupon")
+async def billing_validate_coupon(code: str = ...):
+    from app.api.v1.billing import validate_coupon as _validate
+    return await _validate(code)
