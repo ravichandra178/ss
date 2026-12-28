@@ -12,8 +12,8 @@ class Settings(BaseSettings):
     DEBUG: bool = False
 
     # Database
-    POSTGRES_DSN: str = Field(..., env="POSTGRES_DSN")
-    REDIS_URL: str = Field(..., env="REDIS_URL")
+    POSTGRES_DSN: str = Field(..., description="PostgreSQL DSN for async connection")
+    REDIS_URL: str = Field(..., description="Redis connection URL")
 
     # Auth
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     OTP_TTL_SECONDS: int = 300
 
     # Brand
-    BRAND_ID: int = 1
+    BRAND_ID: int = 1  # default brand record id
 
     # Services
     MINIO_ENDPOINT: str = "http://minio:9000"
@@ -34,8 +34,7 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_SECRET: str = ""
 
-    # Override from environment if present
-    # (env vars take precedence over defaults)
+    # Explicitly pass-through for Config if needed
 
 
 settings = Settings()

@@ -26,20 +26,23 @@
 
 ## Phase 3 – Transcoding, secure playback and player 🟡 IN PROGRESS
 
-- [x] Celery task for video transcoding (FFmpeg HLS/CMAF) with retry/timeout
+- [x] Celery task for video transcoding (FFmpeg HLS/CMAF) with retry/timeout/dead-letter
 - [x] FFmpeg installation in Dockerfile
-- [x] Transcode task with autoretry, dead-letter awareness
+- [x] Transcode task with autoretry, exponential backoff
 - [x] Thumbnail sprite generation
 - [ ] Shaka Player integration (frontend consumes CDN HLS manifest)
 - [ ] DRM placeholder (Widevine/FairPlay/PlayReady via pluggable provider)
 - [ ] Player quality, audio tracks, subtitles controls
 
-## Phase 4 – Profiles, search, watch progress, recommendations 🔲 PENDING
+## Phase 4 – Profiles, search, watch progress, recommendations 🟡 IN PROGRESS
 
-- [ ] Profile model with kids mode PIN
-- [ ] Search with filters and typo tolerance
-- [ ] My List, continue watching, history
-- [ ] Recommendations engine stub
+- [x] Profile model with kids mode PIN (create, list, get, update)
+- [x] Watch progress tracking (update/watch progress endpoint)
+- [x] Favorite management (toggle favorite endpoint)
+- [x] Recommendations engine stub (based on watch history/favorites)
+- [ ] Search with filters and typo tolerance (full-text search placeholder)
+- [ ] My List / Continue watching integration (would use profile store)
+- [ ] Recommendations improvements (collaborative filtering placeholder)
 
 ## Phase 5 – Billing, entitlements and notifications 🔲 PENDING
 

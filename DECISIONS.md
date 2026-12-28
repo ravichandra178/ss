@@ -59,7 +59,7 @@
 - `docker compose up` starts API, frontend, DB, Redis, MinIO, Celery worker, with health checks, migrations, bucket creation.
 - Production Compose with HTTPS reverse proxy (Traefik or Caddy) for one server.
 - Kubernetes manifests with HPA for autoscaling.
-- GitHub Actions: lint, type‑check, tests, image vulnerability scan, build Docker images, deploy to staging, smoke test, promote to production, rollback.
+- GitHub Actions: lint, type‑check, tests, image vulnerability scan, build, deploy to staging, smoke test, promote to production, rollback.
 
 ## CI / GitHub Actions
 - On every PR: `npm run lint`, `python -m ruff check`, `python -m pytest`, `bandit`, `safety check`.
@@ -83,7 +83,7 @@
 ## Operations
 - Structured JSON logs (Correlation ID, request ID, component).
 - Metrics: Prometheus counters/gauges (requests, latency, error rates).
-- Tracing: OpenTelemetry end-to-end (auth → transcoding → playback).
+- Tracing: OpenTelemetry end‑to‑end (auth → transcoding → playback).
 - Dashboards: Grafana; alerts: PagerDuty/Telegram.
 - Automated daily PostgreSQL backups, tested restore.
 - Runbooks for outage, failed transcoding, payment failures.
