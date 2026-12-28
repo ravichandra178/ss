@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from .api.v1.router import api_router
 from .api.v1 import billing as billing_mod
 from .config import settings
-from .middleware.security import SecurityMiddleware
+from .middleware.security import SecurityMiddleware, otp_tracker
 
 app = FastAPI(
     title=settings.PROJECT_NAME,

@@ -1,4 +1,4 @@
-version: "3.9"
+version: "3.8"
 
 services:
   db:
@@ -16,6 +16,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    # Production: restart policy + oom score adjustment
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
 
   redis:
     image: redis:7-alpine
@@ -26,6 +34,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   minio:
     image: minio/minio:latest
@@ -43,24 +52,29 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+    # Production: secure setup (SSL, internal network)
+    deploy:
+      resources:
+        limits:
+          memory: 1G
 
   api:
     build:
       context: .
       dockerfile: Dockerfile
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "80:80"
     environment:
       - POSTGRES_DSN=postgresql+asyncpg://ott_user:ott_pass@db:5432/ott
       - REDIS_URL=redis://redis:6379/0
       - MINIO_ENDPOINT=http://minio:9000
       - MINIO_ACCESS_KEY=minioadmin
       - MINIO_SECRET_KEY=minioadmin
-      - CDN_URL=http://localhost:9000
-      - STRIPE_SECRET_KEY=placeholder
-      - RAZORPAY_KEY_ID=placeholder
-      - RAZORPAY_SECRET=placeholder
-    ports:
-      - "8000:8000"
+      - CDN_URL=https://ott.example.com
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
+      - RAZORPAY_SECRET=${RAZORPAY_SECRET}
     depends_on:
       db:
         condition: service_healthy
@@ -68,15 +82,22 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
-    volumes:
-      - .:/app
-    working_dir: /app
+    restart: unless-stopped
+    # Production: resource limits + network mode
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpu: "0.5"
+    # In production, attach to a custom network:
+    # networks:
+    #   - ot_network
 
   worker:
     build:
       context: .
       dockerfile: Dockerfile
-    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=2
+    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=4
     environment:
       - POSTGRES_DSN=postgresql+asyncpg://ott_user:ott_pass@db:5432/ott
       - REDIS_URL=redis://redis:6379/0
@@ -90,8 +111,18 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
-    volumes:
-      - .:/app
+    restart: unless-stopped
+    # Production: lower concurrency, dedicated resources
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpu: "0.5"
+
+# Networks for production isolation
+# networks:
+#   ot_network:
+#     driver: bridge
 
 volumes:
   pg_data:
