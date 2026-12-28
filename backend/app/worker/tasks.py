@@ -1,5 +1,5 @@
 from celery import shared_task
-from .config import settings
+from ..config import settings
 import subprocess
 import json
 import os

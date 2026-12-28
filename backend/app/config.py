@@ -25,8 +25,11 @@ class Settings(BaseSettings):
 
     # Services
     MINIO_ENDPOINT: str = "http://minio:9000"
+    MINIO_BUCKET: str = "ott-videos"
     MINIO_ACCESS_KEY: str = "minioadmin"
     MINIO_SECRET_KEY: str = "minioadmin"
+    FRONTEND_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    MAX_VIDEO_UPLOAD_BYTES: int = 2_000_000_000
     CDN_URL: str = ""
 
     # Payments

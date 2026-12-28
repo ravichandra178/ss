@@ -1,5 +1,9 @@
-from fastapi import APIRouter, status, Request, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi.responses import JSONResponse, StreamingResponse
+from .brand import _require_admin
+from .brand import BrandPatch
+from typing import Optional
+import uuid
 
 api_router = APIRouter(tags=["v1"])
 
@@ -35,25 +39,90 @@ async def get_brand():
     from app.api.v1.brand import get_brand as _get_brand
     return await _get_brand()
 
-@api_router.patch("/brand", summary="Update brand (admin)")
-async def patch_brand():
+@api_router.patch(
+    "/brand",
+    summary="Update brand (admin)",
+    dependencies=[Depends(_require_admin)],
+)
+async def patch_brand(payload: BrandPatch):
     from app.api.v1.brand import patch_brand as _patch
-    return await _patch()
+    return await _patch(payload, _admin=None)
 
-@api_router.post("/brand/reset", summary="Reset brand (admin)")
+@api_router.post(
+    "/brand/reset",
+    summary="Reset brand (admin)",
+    dependencies=[Depends(_require_admin)],
+)
 async def reset_brand():
     from app.api.v1.brand import reset_brand as _reset
-    return await _reset()
+    return await _reset(_admin=None)
 
 # ------------------------------
 # Catalog endpoints (mounted under /catalog)
 # ------------------------------
 from app.api.v1 import catalog as catalog_mod
 
-@api_router.post("/catalog", status_code=201, summary="Create video (admin)")
+@api_router.post(
+    "/catalog",
+    status_code=201,
+    summary="Create video (admin)",
+    dependencies=[Depends(_require_admin)],
+)
 async def create_video(payload: catalog_mod.VideoCreate):
     from app.api.v1.catalog import create_video as _create
     return await _create(payload)
+
+
+@api_router.post(
+    "/catalog/upload",
+    status_code=201,
+    summary="Upload and publish video (admin)",
+    dependencies=[Depends(_require_admin)],
+)
+async def upload_catalog_video(
+    file: UploadFile = File(...),
+    title: str = Form(...),
+    description: Optional[str] = Form(None),
+    duration: Optional[float] = Form(None),
+    release_year: Optional[int] = Form(None),
+    rating: Optional[str] = Form(None),
+    genre: Optional[str] = Form(None),
+    thumbnail_url: Optional[str] = Form(None),
+    video_id: Optional[uuid.UUID] = Form(None),
+):
+    payload = catalog_mod.VideoCreate(
+        title=title,
+        description=description,
+        duration=duration,
+        release_year=release_year,
+        rating=rating,
+        genre=genre,
+        thumbnail_url=thumbnail_url,
+    )
+    return await catalog_mod.upload_video_file(payload, file, video_id)
+
+
+@api_router.get(
+    "/catalog/media/{object_key:path}",
+    summary="Stream uploaded video",
+    include_in_schema=False,
+)
+async def stream_catalog_video(object_key: str, request: Request):
+    result = catalog_mod.get_video_object(object_key, request.headers.get("range"))
+
+    def stream_chunks():
+        body = result["body"]
+        try:
+            yield from body.iter_chunks(chunk_size=1024 * 1024)
+        finally:
+            body.close()
+
+    return StreamingResponse(
+        stream_chunks(),
+        status_code=result["status_code"],
+        media_type=result["content_type"],
+        headers=result["headers"],
+    )
 
 
 @api_router.get("/catalog", summary="List videos")
@@ -69,6 +138,23 @@ async def get_video(video_id):
     if not video:
         raise HTTPException(status_code=404, detail="Video not found")
     return video
+
+
+@api_router.patch(
+    "/catalog/{video_id}",
+    summary="Update video (admin)",
+    dependencies=[Depends(_require_admin)],
+)
+async def update_video(video_id: uuid.UUID, payload: catalog_mod.VideoCreate):
+    from app.api.v1.catalog import _videos_db
+
+    existing = _videos_db.get(str(video_id))
+    if not existing:
+        raise HTTPException(status_code=404, detail="Video not found")
+
+    updated = existing.model_copy(update=payload.model_dump())
+    _videos_db[str(video_id)] = updated
+    return updated
 
 # ------------------------------
 # Admin endpoints (mounted under /admin)

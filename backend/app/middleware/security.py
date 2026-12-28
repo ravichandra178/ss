@@ -7,6 +7,7 @@ import time
 import hashlib
 import secrets
 from fastapi import Request
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 
@@ -154,7 +155,7 @@ class SecurityMiddleware(BaseHTTPMiddleware):
 
         # If rate limit exceeded, return 429 immediately
         if not rate_info["allowed"]:
-            return Response(
+            return JSONResponse(
                 content={"error": "Rate limit exceeded"},
                 status_code=429,
                 headers={
@@ -172,15 +173,26 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["X-XSS-Protection"] = "1; mode=block"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; "
-            "script-src 'self'; "
-            "style-src 'self'; "
-            "img-src 'self'; "
-            "connect-src 'self'; "
-            "font-src 'self'; "
-            "frame-ancestors 'DENY'"
-        )
+        if request.url.path in {request.app.docs_url, request.app.redoc_url}:
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; "
+                "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "img-src 'self' data:; "
+                "connect-src 'self'; "
+                "font-src 'self' https://cdn.jsdelivr.net; "
+                "frame-ancestors 'none'"
+            )
+        else:
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; "
+                "script-src 'self'; "
+                "style-src 'self'; "
+                "img-src 'self'; "
+                "connect-src 'self'; "
+                "font-src 'self'; "
+                "frame-ancestors 'none'"
+            )
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
 
         # CORS
@@ -192,7 +204,7 @@ class SecurityMiddleware(BaseHTTPMiddleware):
             response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Admin-Token"
 
         # CSRF protection for state-changing methods
-        if request.method in ("POST", "PUT", "DELETE"):
+        if request.method in ("POST", "PUT", "PATCH", "DELETE"):
             csrf_token = request.headers.get("X-CSRF-Token")
             csrf_cookie = request.cookies.get("csrf_token")
 
@@ -208,7 +220,7 @@ class SecurityMiddleware(BaseHTTPMiddleware):
                 )
             elif csrf_token != csrf_cookie:
                 # Invalid CSRF token -> 403
-                return Response(
+                return JSONResponse(
                     content={"error": "Invalid CSRF token"},
                     status_code=403,
                     headers={"WWW-Authenticate": "CSRF Token"},

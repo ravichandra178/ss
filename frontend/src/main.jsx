@@ -1,6 +1,13 @@
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, RouterProvider } from 'react-router-dom';
-import App from './pages/App';
+import AppShell from './AppShell.jsx';
 
-const container = document.getElementById('root');
-createRoot(container, <RouterProvider router={App} />);
+const rootElement = document.getElementById('root');
+
+if (!rootElement) throw new Error('Missing root element');
+
+createRoot(rootElement).render(
+	<StrictMode>
+		<AppShell />
+	</StrictMode>,
+);

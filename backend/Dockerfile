@@ -17,6 +17,7 @@ RUN groupadd -r appuser && useradd -r -g appuser -m -d /app appuser
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     ffmpeg \
+    curl \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 

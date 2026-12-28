@@ -23,6 +23,7 @@ export const authApi = {
   verifyOtp: (contact, code) => api.post('/auth/verify-otp', { contact, code }),
   googleLogin: () => api.get('/auth/google', { responseType: 'blob' }),
   googleCallback: (code) => api.get('/auth/google/callback', { params: { code } }),
+};
 // Brand endpoints
 export const brandApi = {
   getBrand: () => api.get('/brand'),
@@ -47,6 +48,7 @@ export const billingApi = {
   getCoupons: () => api.get('/billing/coupons'),
   createCoupon: (data) => api.post('/billing/coupons', data),
   validateCoupon: (code) => api.get(`/billing/coupons/validate?code=${code}`),
+};
 // Profile endpoints
 export const profileApi = {
   getProfiles: () => api.get('/profiles'),
@@ -56,7 +58,7 @@ export const profileApi = {
   updateWatchProgress: (id, data) => api.post(`/profiles/${id}/watch-progress`, data),
   toggleFavorite: (id, videoId) => api.post(`/profiles/${id}/toggle-favorite/${videoId}`),
   getRecommendations: (id) => api.get(`/profiles/${id}/recommendations`),
-);
+};
 
 // Billing entitlement check
 export const checkEntitlement = (userId, videoId) =>

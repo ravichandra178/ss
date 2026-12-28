@@ -69,6 +69,8 @@ services:
       - POSTGRES_DSN=postgresql+asyncpg://ott_user:ott_pass@db:5432/ott
       - REDIS_URL=redis://redis:6379/0
       - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_BUCKET=ott-videos
+      - FRONTEND_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
       - MINIO_ACCESS_KEY=minioadmin
       - MINIO_SECRET_KEY=minioadmin
       - CDN_URL=https://ott.example.com
@@ -97,6 +99,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    healthcheck:
+      disable: true
     command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=4
     environment:
       - POSTGRES_DSN=postgresql+asyncpg://ott_user:ott_pass@db:5432/ott
