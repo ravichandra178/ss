@@ -7,13 +7,6 @@ RUN apt-get update && apt-get install -y --no-install-recommires \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-# Set work directory
-WORKDIR /app
-
-# Install Python dependencies first (layer caching)
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
 # ---------- Runtime stage ----------
 FROM python:3.12-slim AS runtime
 
@@ -23,13 +16,16 @@ RUN groupadd -r appuser && useradd -r -g appuser -m -d /app appuser
 # Install runtime dependencies (e.g., libpq for PostgreSQL)
 RUN apt-get update && apt-get install -y --no-install-recommires \
     libpq5 \
+    ffmpeg \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
+# Set work directory
 WORKDIR /app
 
-# Copy installed packages from builder
-COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
-COPY --from=builder /usr/local/bin /usr/local/bin
+# Install Python dependencies first (layer caching)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY app /app/app
