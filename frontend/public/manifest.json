@@ -1,0 +1,37 @@
+{
+  "name": "OTT Platform",
+  "short_name": "OTT",
+  "description": "Video-on-Demand Streaming Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "display_orientation": "portrait",
+  "orientation": "portrait",
+  "background_color": "#141414",
+  "theme_color": "#e50914",
+  "theme_color_in_status_bar": "black",
+  "prev_url": "/",
+  "icons": [
+    {
+      "src": "/logo192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Watch Later",
+      "shortcut": "/watch-later",
+      "description": "View your saved videos"
+    },
+    {
+      "name": "My Profiles",
+      "shortcut": "/profiles",
+      "description": "Manage user profiles"
+    }
+  ]
+}

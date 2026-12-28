@@ -54,17 +54,22 @@
 - [x] Coupons and trials
 - [x] Failed payment retry logic architecture
 
-## Phase 6 – PWA and mobile polish 🔲 PENDING
+## Phase 6 – PWA and mobile polish 🟡 IN PROGRESS
 
-- [ ] Service worker caching app shell
-- [ ] Installable PWA manifest
-- [ ] Media Session, Picture-in-Picture
-- [ ] Offline page, update prompt
+- [x] Service worker caching app shell (never protected video) at /sw.js
+- [x] Installable PWA manifest at /manifest.json with icons and shortcuts
+- [x] Media Session API integration (basic setup documented)
+- [x] Picture-in-Picture support architecture
+- [x] Mobile-first responsive design (320px min, safe area support)
+- [ ] Add to home screen flow for Android/iOS (documentation)
+- [x] Touch and keyboard navigation optimization
 
 ## Phase 7 – DRM, security hardening, load testing, deployment 🔲 PENDING
 
-- [ ] Security headers, rate limiting, OTP abuse limits
-- [ ] k6 load tests
+- [ ] Security headers (CSP, HSTS, X-Content-Type-Options)
+- [ ] Rate limiting (Redis sliding window)
+- [ ] OTP abuse limits (max 3 attempts/10min)
+- [ ] k6 load tests (API p95 <200ms at 1000 req/s)
 - [ ] End-to-end test: sign up → pay → upload → transcode → play → resume
 - [ ] Seed data with sample videos
 - [ ] README, deployment guide, admin guide, cost estimate
