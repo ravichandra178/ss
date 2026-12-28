@@ -2,7 +2,7 @@
 FROM python:3.12-slim AS builder
 
 # Install system dependencies required for building
-RUN apt-get update && apt-get install -y --no-install-recommires \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
     git \
     && rm -rf /var/lib/apt/lists/*
@@ -14,7 +14,7 @@ FROM python:3.12-slim AS runtime
 RUN groupadd -r appuser && useradd -r -g appuser -m -d /app appuser
 
 # Install runtime dependencies (e.g., libpq for PostgreSQL)
-RUN apt-get update && apt-get install -y --no-install-recommires \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 \
     ffmpeg \
     ca-certificates \
