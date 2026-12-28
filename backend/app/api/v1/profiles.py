@@ -25,7 +25,7 @@ class ProfileCreate(ProfileBase):
 class ProfilePublic(ProfileBase):
     id: uuid.UUID
     created_at: str
-    watch_progress: dict = Field(default_factory=dict)  # video_id -> last_watched_time
+    watch_progress: dict = Field(default_factory=dict)  # video_id -> {"watch_time_seconds": int, "last_updated": str}
     favorites: List[str] = Field(default_factory=list)  # video IDs
 
     model_config = {"from_attributes": True}
@@ -87,14 +87,11 @@ async def update_profile(profile_id: uuid.UUID, payload: ProfileBase):
     profile = _find_profile(profile_id)
     update_data = payload.model_dump(exclude_unset=True)
     
-    # If switching kids mode on/off, adjust PIN accordingly
     if "is_kids_mode" in update_data and update_data["is_kids_mode"] and not profile.is_kids_mode:
-        # Kids mode enabled - need PIN in payload if not provided
         if "pin" not in update_data:
             raise HTTPException(status_code=400, detail="PIN required for kids mode enable")
         profile.pin = update_data.pop("pin")
     elif "is_kids_mode" in update_data and not update_data["is_kids_mode"]:
-        # Kids mode disabled - clear PIN
         profile.pin = None
     
     for key, value in update_data.items():
@@ -146,16 +143,13 @@ async def get_recommendations(profile_id: uuid.UUID):
     watched = profile.watch_progress or {}
     favorites = profile.favorites or []
     
-    # Simple stub: return recently watched videos as "recommendations"
     recs = []
     for vid, progress in watched.items():
         if isinstance(vid, str):
             recs.append({"video_id": vid, "watch_time": progress.get("watch_time_seconds", 0)})
     
-    # Also include favorites
     for vid in favorites:
         if vid not in [r["video_id"] for r in recs]:
             recs.append({"video_id": vid, "type": "favorite"})
     
-    # Limit to 10 recommendations
     return recs[:10]
