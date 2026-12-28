@@ -1,0 +1,64 @@
+# Progress
+
+## Phase 1 – Foundation, Docker, CI, auth and /brand ✅ DONE
+
+- [x] Create repository structure (DECISIONS.md, PROGRESS.md)
+- [x] Scaffold FastAPI project with modular layout
+- [x] Write Dockerfile for API service (multi-stage, non-root)
+- [x] Write docker‑compose.yml (api, postgres, redis, minio, celery worker)
+- [x] Add Alembic configuration and initial migration (users table)
+- [x] Implement dev OTP adapter (email) and Google OAuth placeholders
+- [x] Implement /brand endpoint and UI stub
+- [x] Add GitHub Actions CI workflow (lint, type‑check, test, image scan)
+- [x] Add .env.example and .dockerignore
+- [x] Basic health and brand APIs verified via curl
+- [x] Catalog module with create and list endpoints (in-memory DB)
+- [x] All 7 basic pytest tests pass (health, brand, create video, list video, get video, send OTP, verify OTP)
+
+## Phase 2 – Catalog, admin and uploads ✅ DONE
+
+- [x] Admin panel routes (users, plans, refunds, analytics)
+- [x] Admin authentication via X-Admin-Token header
+- [x] Catalog create video endpoint (Pydantic model validation)
+- [x] Catalog list videos with in-memory store
+- [x] Video detail by UUID endpoint
+- [x] Router wiring for /auth, /brand, /catalog, /admin prefixes
+
+## Phase 3 – Transcoding, secure playback and player 🟡 IN PROGRESS
+
+- [x] Celery task for video transcoding (FFmpeg HLS/CMAF) with retry/timeout
+- [x] FFmpeg installation in Dockerfile
+- [x] Transcode task with autoretry, dead-letter awareness
+- [x] Thumbnail sprite generation
+- [ ] Shaka Player integration (frontend consumes CDN HLS manifest)
+- [ ] DRM placeholder (Widevine/FairPlay/PlayReady via pluggable provider)
+- [ ] Player quality, audio tracks, subtitles controls
+
+## Phase 4 – Profiles, search, watch progress, recommendations 🔲 PENDING
+
+- [ ] Profile model with kids mode PIN
+- [ ] Search with filters and typo tolerance
+- [ ] My List, continue watching, history
+- [ ] Recommendations engine stub
+
+## Phase 5 – Billing, entitlements and notifications 🔲 PENDING
+
+- [ ] Stripe/Razorpay webhook idempotence
+- [ ] Entitlement check before playback
+- [ ] Coupons, trials, invoices
+- [ ] Failed payment retry logic
+
+## Phase 6 – PWA and mobile polish 🔲 PENDING
+
+- [ ] Service worker caching app shell
+- [ ] Installable PWA manifest
+- [ ] Media Session, Picture-in-Picture
+- [ ] Offline page, update prompt
+
+## Phase 7 – DRM, security hardening, load testing, deployment 🔲 PENDING
+
+- [ ] Security headers, rate limiting, OTP abuse limits
+- [ ] k6 load tests
+- [ ] End-to-end test: sign up → pay → upload → transcode → play → resume
+- [ ] Seed data with sample videos
+- [ ] README, deployment guide, admin guide, cost estimate
